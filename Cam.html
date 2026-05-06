@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cam Plus – See Everything. Miss Nothing.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --sky: #e8f4fd;
+    --ocean: #1565c0;
+    --ocean-light: #1e88e5;
+    --ocean-mid: #0d47a1;
+    --accent: #ff6f00;
+    --accent-light: #ffa726;
+    --white: #ffffff;
+    --off: #f5f8ff;
+    --slate: #37474f;
+    --muted: #78909c;
+    --border: #cfd8dc;
+    --card-shadow: 0 4px 32px rgba(21,101,192,0.10);
+    --radius: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--white);
+    color: var(--slate);
+    overflow-x: hidden;
+  }
+  h1,h2,h3,h4 { font-family: 'Syne', sans-serif; }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6vw;
+    height: 70px;
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 2px 24px rgba(21,101,192,0.12); }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.55rem;
+    color: var(--ocean-mid);
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-logo .cam-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-mid));
+    border-radius: 9px;
+    display: grid; place-items: center;
+  }
+  .nav-logo .cam-icon svg { fill: white; width: 18px; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--slate);
+    font-weight: 500; font-size: .95rem;
+    transition: color .2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0; right: 0;
+    height: 2px; background: var(--ocean-light);
+    transform: scaleX(0); transition: transform .25s;
+  }
+  .nav-links a:hover { color: var(--ocean); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-mid));
+    color: white; border: none; border-radius: 10px;
+    padding: .6rem 1.4rem; font-family: 'Syne', sans-serif;
+    font-size: .9rem; font-weight: 600; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(21,101,192,0.35); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { display: block; width: 24px; height: 2px; background: var(--ocean-mid); border-radius: 2px; transition: .3s; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    padding-top: 70px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    padding-left: 6vw; padding-right: 6vw;
+    background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 55%, #fff8f2 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #hero::before {
+    content: '';
+    position: absolute; top: -120px; right: -120px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(30,136,229,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  #hero::after {
+    content: '';
+    position: absolute; bottom: -80px; left: 10%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,111,0,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-text { position: relative; z-index: 2; animation: fadeUp .8s ease both; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(21,101,192,0.09); border: 1px solid rgba(21,101,192,0.2);
+    border-radius: 100px; padding: .35rem 1rem;
+    font-size: .82rem; font-weight: 500; color: var(--ocean);
+    margin-bottom: 1.4rem;
+  }
+  .hero-badge .dot { width: 7px; height: 7px; background: var(--ocean-light); border-radius: 50%; animation: pulse 1.8s infinite; }
+  .hero-text h1 {
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 800; line-height: 1.1;
+    color: var(--ocean-mid);
+    margin-bottom: 1.2rem;
+  }
+  .hero-text h1 em { color: var(--accent); font-style: normal; }
+  .hero-text p {
+    font-size: 1.08rem; color: var(--muted);
+    line-height: 1.7; max-width: 480px;
+    margin-bottom: 2rem;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-mid));
+    color: white; padding: .85rem 2rem;
+    border-radius: 12px; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1rem;
+    text-decoration: none; transition: transform .2s, box-shadow .2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(21,101,192,0.4); }
+  .btn-secondary {
+    background: transparent; color: var(--ocean);
+    padding: .85rem 2rem; border-radius: 12px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+    text-decoration: none; border: 2px solid var(--ocean);
+    transition: background .2s, color .2s;
+  }
+  .btn-secondary:hover { background: var(--ocean); color: white; }
+  .hero-stats {
+    display: flex; gap: 2.5rem; margin-top: 2.5rem;
+    padding-top: 2rem; border-top: 1px solid var(--border);
+  }
+  .stat-item .num {
+    font-family: 'Syne', sans-serif; font-size: 1.8rem;
+    font-weight: 800; color: var(--ocean-mid);
+  }
+  .stat-item .label { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+  .hero-visual {
+    position: relative; z-index: 2;
+    animation: fadeUp .8s .2s ease both;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hero-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 80px rgba(21,101,192,0.18);
+    overflow: hidden;
+    width: 100%; max-width: 480px;
+  }
+  .hero-cam-display {
+    background: linear-gradient(135deg, #0d47a1 0%, #1565c0 50%, #1976d2 100%);
+    height: 260px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-cam-display::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 40px,
+      rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px
+    ),
+    repeating-linear-gradient(
+      90deg, transparent, transparent 40px,
+      rgba(255,255,255,0.03) 40px, rgba(255,255,255,0.03) 41px
+    );
+  }
+  .cam-3d {
+    width: 180px; height: 180px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cam-body {
+    width: 130px; height: 80px;
+    background: linear-gradient(160deg, #eceff1, #b0bec5);
+    border-radius: 14px 14px 14px 14px;
+    position: relative;
+    box-shadow: 4px 8px 30px rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: flex-end;
+    padding-right: 12px;
+  }
+  .cam-lens-outer {
+    width: 54px; height: 54px;
+    background: linear-gradient(135deg, #212121, #424242);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    box-shadow: 0 0 0 4px #546e7a, 0 0 20px rgba(0,0,0,0.5);
+  }
+  .cam-lens-inner {
+    width: 30px; height: 30px;
+    background: radial-gradient(circle at 35% 35%, #5c6bc0, #1a237e);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgba(92,107,192,0.7);
+  }
+  .cam-ir-dots {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .cam-ir-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #ef5350;
+    box-shadow: 0 0 8px #ef5350;
+    animation: irBlink 2s infinite;
+  }
+  .cam-ir-dot:nth-child(2) { animation-delay: .4s; }
+  .cam-ir-dot:nth-child(3) { animation-delay: .8s; }
+  .cam-mount {
+    position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+    width: 16px; height: 24px;
+    background: linear-gradient(to bottom, #90a4ae, #78909c);
+    border-radius: 0 0 6px 6px;
+  }
+  .live-badge {
+    position: absolute; top: 16px; left: 16px;
+    background: rgba(239,83,80,0.9); color: white;
+    padding: .3rem .75rem; border-radius: 100px;
+    font-size: .75rem; font-weight: 700; letter-spacing: .5px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .live-badge::before {
+    content: ''; width: 6px; height: 6px;
+    background: white; border-radius: 50%;
+    animation: pulse 1s infinite;
+  }
+  .rec-time {
+    position: absolute; bottom: 16px; right: 16px;
+    color: rgba(255,255,255,0.7); font-size: .75rem; font-family: monospace;
+  }
+  .hero-card-info {
+    padding: 1.4rem 1.6rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .hero-card-info .model { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--ocean-mid); }
+  .hero-card-info .tag {
+    background: rgba(255,111,0,0.1); color: var(--accent);
+    padding: .3rem .8rem; border-radius: 100px;
+    font-size: .78rem; font-weight: 600;
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 100px 6vw; }
+  .section-label {
+    font-size: .82rem; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: .75rem;
+  }
+  .section-title {
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 800; color: var(--ocean-mid);
+    margin-bottom: 1rem; line-height: 1.2;
+  }
+  .section-sub {
+    color: var(--muted); font-size: 1rem;
+    line-height: 1.7; max-width: 560px;
+  }
+  .section-header { margin-bottom: 3.5rem; }
+
+  /* ── FEATURES ── */
+  #features { background: var(--off); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    transition: transform .3s, box-shadow .3s;
+    position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--ocean-light), var(--accent));
+    opacity: 0; transition: opacity .3s;
+  }
+  .feature-card:hover { transform: translateY(-6px); box-shadow: 0 16px 50px rgba(21,101,192,0.15); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-icon {
+    width: 54px; height: 54px;
+    background: linear-gradient(135deg, var(--sky), #e3f2fd);
+    border-radius: 14px;
+    display: grid; place-items: center;
+    margin-bottom: 1.2rem;
+    font-size: 1.5rem;
+  }
+  .feature-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--ocean-mid); margin-bottom: .6rem; }
+  .feature-card p { font-size: .9rem; color: var(--muted); line-height: 1.6; }
+
+  /* ── PRODUCTS ── */
+  #products { background: white; }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+  }
+  .product-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 60px rgba(21,101,192,0.18); }
+  .product-img-wrap {
+    height: 210px;
+    background: linear-gradient(135deg, #e3f2fd, #f0f7ff);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .product-img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 1rem; }
+  .product-img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+  }
+  .product-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--ocean-mid); color: white;
+    padding: .25rem .7rem; border-radius: 100px;
+    font-size: .72rem; font-weight: 700; letter-spacing: .3px;
+  }
+  .product-body { padding: 1.5rem; }
+  .product-body h3 { font-size: 1.05rem; font-weight: 700; color: var(--ocean-mid); margin-bottom: .5rem; }
+  .product-body p { font-size: .88rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.2rem; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price {
+    font-family: 'Syne', sans-serif; font-size: 1.2rem;
+    font-weight: 800; color: var(--accent);
+  }
+  .product-price span { font-size: .75rem; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .btn-buy {
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-mid));
+    color: white; border: none; border-radius: 9px;
+    padding: .5rem 1.1rem; font-family: 'Syne', sans-serif;
+    font-size: .83rem; font-weight: 700; cursor: pointer;
+    transition: transform .2s, box-shadow .2s; text-decoration: none;
+  }
+  .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(21,101,192,0.35); }
+
+  /* Cam SVG illustrations */
+  .cam-svg { width: 160px; height: 140px; }
+
+  /* ── ABOUT ── */
+  #about {
+    background: linear-gradient(135deg, #e8f4fd 0%, #f5f8ff 100%);
+  }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .about-visual { position: relative; }
+  .about-main-card {
+    background: white; border-radius: 24px;
+    box-shadow: 0 16px 60px rgba(21,101,192,0.15);
+    padding: 2.5rem; text-align: center;
+  }
+  .about-icon-big { font-size: 5rem; margin-bottom: 1rem; }
+  .about-main-card h3 { font-size: 1.5rem; font-weight: 800; color: var(--ocean-mid); margin-bottom: .5rem; }
+  .about-main-card p { color: var(--muted); font-size: .95rem; line-height: 1.6; }
+  .about-float {
+    position: absolute; background: white; border-radius: 14px;
+    padding: 1rem 1.4rem; box-shadow: 0 8px 30px rgba(21,101,192,0.15);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .about-float.tl { top: -20px; left: -20px; }
+  .about-float.br { bottom: -20px; right: -20px; }
+  .about-float .af-icon { font-size: 1.5rem; }
+  .about-float .af-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: .85rem; color: var(--ocean-mid); }
+  .about-float .af-sub { font-size: .75rem; color: var(--muted); }
+  .about-content .section-sub { max-width: 100%; margin-bottom: 2rem; }
+  .about-points { display: flex; flex-direction: column; gap: 1rem; }
+  .about-point {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 1rem 1.2rem; background: white;
+    border-radius: 12px; border-left: 4px solid var(--ocean-light);
+  }
+  .about-point .ap-icon { font-size: 1.3rem; }
+  .about-point h4 { font-size: .95rem; font-weight: 700; color: var(--ocean-mid); margin-bottom: 2px; }
+  .about-point p { font-size: .85rem; color: var(--muted); }
+
+  /* ── CONTACT / FOOTER ── */
+  #contact {
+    background: linear-gradient(135deg, var(--ocean-mid) 0%, #0a2d6e 100%);
+    color: white; position: relative; overflow: hidden;
+  }
+  #contact::before {
+    content: '';
+    position: absolute; top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; position: relative; z-index: 2; }
+  .contact-info .section-label { color: var(--accent-light); }
+  .contact-info .section-title { color: white; }
+  .contact-info .section-sub { color: rgba(255,255,255,0.65); margin-bottom: 2rem; max-width: 100%; }
+  .contact-details { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-item {
+    display: flex; align-items: center; gap: 14px;
+    color: rgba(255,255,255,0.8);
+  }
+  .contact-item .ci-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 11px; display: grid; place-items: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .contact-item strong { display: block; color: white; font-size: .9rem; margin-bottom: 1px; }
+  .contact-item span { font-size: .85rem; }
+  .contact-form { background: white; border-radius: 20px; padding: 2.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1rem; }
+  .form-group label { font-size: .82rem; font-weight: 600; color: var(--slate); }
+  .form-group input, .form-group textarea, .form-group select {
+    padding: .75rem 1rem; border: 1.5px solid var(--border);
+    border-radius: 10px; font-family: 'DM Sans', sans-serif;
+    font-size: .9rem; color: var(--slate); background: var(--off);
+    outline: none; transition: border-color .2s;
+    width: 100%;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    border-color: var(--ocean-light);
+    background: white;
+  }
+  .form-group textarea { resize: vertical; min-height: 90px; }
+  .btn-submit {
+    width: 100%;
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-mid));
+    color: white; border: none; border-radius: 12px;
+    padding: .95rem; font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(21,101,192,0.4); }
+
+  footer {
+    background: #060d1e;
+    color: rgba(255,255,255,0.5);
+    text-align: center; padding: 2rem 6vw;
+    font-size: .85rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; color: white; font-size: 1.1rem; }
+  .footer-logo em { color: var(--accent); font-style: normal; }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: rgba(255,255,255,0.5); text-decoration: none; transition: color .2s; font-size: .82rem; }
+  .footer-links a:hover { color: white; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50%      { opacity: .4; }
+  }
+  @keyframes irBlink {
+    0%,100% { opacity: .5; }
+    50%      { opacity: 1; }
+  }
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    #hero { grid-template-columns: 1fr; padding-top: 100px; }
+    .hero-visual { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-visual { display: none; }
+    .contact-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 680px) {
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    section { padding: 70px 5vw; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <div class="cam-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/>
+      </svg>
+    </div>
+    Cam<span>Plus</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-cta">Get a Quote</a>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+  <div class="hero-text">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      India's Trusted Security Brand
+    </div>
+    <h1>See Everything.<br/><em>Miss Nothing.</em></h1>
+    <p>Cam Plus delivers cutting-edge surveillance cameras, smart recorders, and complete security solutions for homes, businesses, and enterprises—protecting what matters most, 24/7.</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-primary">
+        <svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+        Explore Products
+      </a>
+      <a href="#contact" class="btn-secondary">Contact Sales</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="num">50K+</div><div class="label">Installations</div></div>
+      <div class="stat-item"><div class="num">200+</div><div class="label">Products</div></div>
+      <div class="stat-item"><div class="num">99.9%</div><div class="label">Uptime SLA</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <div class="hero-cam-display">
+        <div class="live-badge">● LIVE</div>
+        <div class="cam-3d">
+          <div class="cam-body">
+            <div class="cam-ir-dots">
+              <div class="cam-ir-dot"></div>
+              <div class="cam-ir-dot"></div>
+              <div class="cam-ir-dot"></div>
+            </div>
+            <div class="cam-lens-outer">
+              <div class="cam-lens-inner"></div>
+            </div>
+          </div>
+          <div class="cam-mount"></div>
+        </div>
+        <div class="rec-time">00:14:32 ● REC</div>
+      </div>
+      <div class="hero-card-info">
+        <div>
+          <div class="model">CP-UNC-TA24PL3-M</div>
+          <div style="font-size:.8rem;color:var(--muted);margin-top:2px;">4MP IR Bullet Camera</div>
+        </div>
+        <div class="tag">🔒 Active</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FEATURES ══════════ -->
+<section id="features">
+  <div class="section-header reveal">
+    <div class="section-label">Why Cam Plus</div>
+    <h2 class="section-title">Security Built for Every Scale</h2>
+    <p class="section-sub">From single-room setups to enterprise-grade networks, our products deliver unmatched performance, clarity, and reliability.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">📡</div>
+      <h3>4K Ultra HD Imaging</h3>
+      <p>Crystal-clear footage day and night with our advanced sensor technology and up to 8MP resolution cameras.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🌙</div>
+      <h3>Night Vision IR</h3>
+      <p>Infrared illumination up to 60m range ensures zero blind spots—even in total darkness.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🤖</div>
+      <h3>AI Smart Detection</h3>
+      <p>Built-in AI detects humans, vehicles, and anomalies—reducing false alarms by over 90%.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">☁️</div>
+      <h3>Cloud & Local Storage</h3>
+      <p>Flexible storage options including cloud backup, NVR/DVR, and SD card—your data, your way.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📱</div>
+      <h3>Mobile Live View</h3>
+      <p>Monitor your premises from anywhere in the world via the Cam Plus mobile app on iOS & Android.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔧</div>
+      <h3>Easy Installation</h3>
+      <p>Plug-and-play PoE cameras with our guided setup wizard—up and running in under 30 minutes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PRODUCTS ══════════ -->
+<section id="products">
+  <div class="section-header reveal">
+    <div class="section-label">Our Products</div>
+    <h2 class="section-title">Complete Surveillance Range</h2>
+    <p class="section-sub">Engineered for reliability. Designed for clarity. Built to protect every corner of your world.</p>
+  </div>
+  <div class="products-grid">
+
+    <!-- Product 1 -->
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <div class="product-badge">BESTSELLER</div>
+        <svg class="cam-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="55" width="120" height="60" rx="12" fill="#cfd8dc"/>
+          <rect x="32" y="57" width="118" height="30" rx="8" fill="#eceff1"/>
+          <circle cx="130" cy="85" r="25" fill="#37474f"/>
+          <circle cx="130" cy="85" r="17" fill="#1a237e"/>
+          <circle cx="130" cy="85" r="9" fill="#283593"/>
+          <circle cx="124" cy="79" r="3" fill="rgba(255,255,255,0.3)"/>
+          <rect x="40" y="70" width="8" height="8" rx="4" fill="#ef5350" opacity="0.8"/>
+          <rect x="54" y="70" width="8" height="8" rx="4" fill="#ef5350" opacity="0.8"/>
+          <rect x="40" y="82" width="8" height="8" rx="4" fill="#ef5350" opacity="0.8"/>
+          <rect x="54" y="82" width="8" height="8" rx="4" fill="#ef5350" opacity="0.8"/>
+          <rect x="85" y="115" width="30" height="20" rx="4" fill="#90a4ae"/>
+          <rect x="93" y="135" width="14" height="8" rx="2" fill="#78909c"/>
+          <ellipse cx="100" cy="143" rx="20" ry="5" fill="#b0bec5" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="product-body">
+        <h3>4MP IR Bullet Camera – CP-UNC-TA24PL3</h3>
+        <p>Full HD outdoor bullet camera with 30m IR night vision, IP67 weatherproof rating, and H.265+ compression for efficient storage.</p>
+        <div class="product-footer">
+          <div class="product-price">₹2,499 <span>/ unit (est.)</span></div>
+          <a href="#contact" class="btn-buy">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 2 -->
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <div class="product-badge">4K</div>
+        <svg class="cam-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="85" r="45" fill="#eceff1"/>
+          <circle cx="100" cy="85" r="38" fill="#cfd8dc"/>
+          <circle cx="100" cy="85" r="28" fill="#37474f"/>
+          <circle cx="100" cy="85" r="20" fill="#1a237e"/>
+          <circle cx="100" cy="85" r="10" fill="#1565c0"/>
+          <circle cx="94" cy="79" r="4" fill="rgba(255,255,255,0.25)"/>
+          <circle cx="62" cy="58" r="4" fill="#ef5350" opacity="0.85"/>
+          <circle cx="138" cy="58" r="4" fill="#ef5350" opacity="0.85"/>
+          <circle cx="62" cy="112" r="4" fill="#ef5350" opacity="0.85"/>
+          <circle cx="138" cy="112" r="4" fill="#ef5350" opacity="0.85"/>
+          <rect x="90" y="38" width="20" height="10" rx="3" fill="#90a4ae"/>
+          <rect x="94" y="30" width="12" height="12" rx="3" fill="#78909c"/>
+        </svg>
+      </div>
+      <div class="product-body">
+        <h3>8MP 4K Dome Camera – CP-UNC-DA81ZL2</h3>
+        <p>Ultra HD 4K dome camera with motorized varifocal lens, 40m IR range, and Smart IR technology for indoor/outdoor use.</p>
+        <div class="product-footer">
+          <div class="product-price">₹5,999 <span>/ unit (est.)</span></div>
+          <a href="#contact" class="btn-buy">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 3 -->
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <div class="product-badge">PTZ</div>
+        <svg class="cam-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="100" cy="100" rx="30" ry="20" fill="#90a4ae"/>
+          <rect x="78" y="60" width="44" height="50" rx="8" fill="#cfd8dc"/>
+          <rect x="80" y="62" width="40" height="25" rx="6" fill="#eceff1"/>
+          <circle cx="100" cy="85" r="18" fill="#37474f"/>
+          <circle cx="100" cy="85" r="12" fill="#1a237e"/>
+          <circle cx="100" cy="85" r="6" fill="#1565c0"/>
+          <circle cx="96" cy="81" r="2" fill="rgba(255,255,255,0.3)"/>
+          <rect x="88" y="38" width="24" height="26" rx="6" fill="#b0bec5"/>
+          <ellipse cx="100" cy="38" rx="12" ry="5" fill="#90a4ae"/>
+          <rect x="96" y="25" width="8" height="16" rx="2" fill="#78909c"/>
+          <ellipse cx="100" cy="120" rx="28" ry="8" fill="#b0bec5" opacity="0.6"/>
+        </svg>
+      </div>
+      <div class="product-body">
+        <h3>2MP PTZ Speed Dome – CP-UNP-2200L2</h3>
+        <p>22x optical zoom PTZ camera with 360° pan, 90° tilt, 100m IR night vision, and auto-tracking for wide-area surveillance.</p>
+        <div class="product-footer">
+          <div class="product-price">₹18,500 <span>/ unit (est.)</span></div>
+          <a href="#contact" class="btn-buy">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 4 -->
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <div class="product-badge">NVR</div>
+        <svg class="cam-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="55" width="160" height="70" rx="10" fill="#cfd8dc"/>
+          <rect x="22" y="57" width="156" height="66" rx="8" fill="#eceff1"/>
+          <rect x="30" y="65" width="80" height="50" rx="5" fill="#1a237e" opacity="0.9"/>
+          <rect x="33" y="68" width="36" height="21" rx="2" fill="#1565c0" opacity="0.6"/>
+          <rect x="73" y="68" width="34" height="21" rx="2" fill="#1565c0" opacity="0.6"/>
+          <rect x="33" y="93" width="36" height="18" rx="2" fill="#1565c0" opacity="0.6"/>
+          <rect x="73" y="93" width="34" height="18" rx="2" fill="#1565c0" opacity="0.6"/>
+          <rect x="120" y="68" width="50" height="14" rx="5" fill="#b0bec5"/>
+          <rect x="122" y="70" width="46" height="10" rx="3" fill="#90a4ae"/>
+          <circle cx="126" cy="90" r="5" fill="#1e88e5"/>
+          <circle cx="142" cy="90" r="5" fill="#ef5350"/>
+          <circle cx="158" cy="90" r="5" fill="#66bb6a"/>
+          <rect x="120" y="100" width="50" height="8" rx="3" fill="#b0bec5"/>
+          <rect x="120" y="112" width="50" height="6" rx="2" fill="#b0bec5"/>
+        </svg>
+      </div>
+      <div class="product-body">
+        <h3>16-Channel 4K NVR – CP-UNR-416T2</h3>
+        <p>16-channel PoE NVR supporting up to 8MP cameras, 8TB HDD capacity, HDMI/VGA output, and remote access via mobile app.</p>
+        <div class="product-footer">
+          <div class="product-price">₹12,999 <span>/ unit (est.)</span></div>
+          <a href="#contact" class="btn-buy">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 5 -->
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <div class="product-badge">DVR</div>
+        <svg class="cam-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15" y="50" width="170" height="75" rx="10" fill="#b0bec5"/>
+          <rect x="17" y="52" width="166" height="71" rx="8" fill="#cfd8dc"/>
+          <rect x="25" y="60" width="100" height="55" rx="5" fill="#eceff1"/>
+          <rect x="28" y="63" width="46" height="23" rx="3" fill="#90a4ae"/>
+          <rect x="78" y="63" width="44" height="23" rx="3" fill="#90a4ae"/>
+          <rect x="28" y="90" width="46" height="22" rx="3" fill="#90a4ae"/>
+          <rect x="78" y="90" width="44" height="22" rx="3" fill="#90a4ae"/>
+          <rect x="135" y="62" width="40" height="40" rx="8" fill="#1a237e" opacity="0.9"/>
+          <circle cx="155" cy="75" r="8" fill="#1e88e5" opacity="0.8"/>
+          <rect x="140" y="88" width="30" height="5" rx="2" fill="#1565c0" opacity="0.7"/>
+          <rect x="140" y="96" width="20" height="5" rx="2" fill="#ef5350" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="product-body">
+        <h3>8-Channel HD DVR – CP-UVR-0801E1</h3>
+        <p>H.265+ hybrid DVR supporting AHD/HDCVI/HDTVI/CVBS cameras, 1080p recording, and smart playback for 8 analog channels.</p>
+        <div class="product-footer">
+          <div class="product-price">₹4,799 <span>/ unit (est.)</span></div>
+          <a href="#contact" class="btn-buy">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product 6 -->
+    <div class="product-card reveal">
+      <div class="product-img-wrap">
+        <div class="product-badge">INDOOR</div>
+        <svg class="cam-svg" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="65" y="40" width="70" height="55" rx="10" fill="#eceff1"/>
+          <rect x="67" y="42" width="66" height="30" rx="7" fill="#cfd8dc"/>
+          <circle cx="100" cy="70" r="18" fill="#37474f"/>
+          <circle cx="100" cy="70" r="13" fill="#1a237e"/>
+          <circle cx="100" cy="70" r="7" fill="#1565c0"/>
+          <circle cx="95" cy="65" r="2.5" fill="rgba(255,255,255,0.3)"/>
+          <rect x="88" y="95" width="24" height="25" rx="4" fill="#b0bec5"/>
+          <ellipse cx="100" cy="95" rx="18" ry="6" fill="#90a4ae"/>
+          <ellipse cx="100" cy="120" rx="24" ry="7" fill="#b0bec5" opacity="0.6"/>
+          <rect x="75" y="44" width="8" height="6" rx="2" fill="#ef5350" opacity="0.7"/>
+          <rect x="117" y="44" width="8" height="6" rx="2" fill="#ef5350" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="product-body">
+        <h3>2MP Wi-Fi Indoor Camera – CP-E24A</h3>
+        <p>Compact Wi-Fi indoor camera with 360° coverage, two-way audio, motion alerts, and cloud recording for smart home security.</p>
+        <div class="product-footer">
+          <div class="product-price">₹1,899 <span>/ unit (est.)</span></div>
+          <a href="#contact" class="btn-buy">Enquire</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-visual reveal">
+      <div class="about-main-card">
+        <div class="about-icon-big">🛡️</div>
+        <h3>Trusted by 50,000+ Customers</h3>
+        <p>From residences to retail chains, Cam Plus secures India's most important spaces with proven technology and dedicated support.</p>
+      </div>
+      <div class="about-float tl">
+        <div class="af-icon">🏆</div>
+        <div>
+          <div class="af-label">Award Winning</div>
+          <div class="af-sub">Top Security Brand 2024</div>
+        </div>
+      </div>
+      <div class="about-float br">
+        <div class="af-icon">⚡</div>
+        <div>
+          <div class="af-label">24/7 Support</div>
+          <div class="af-sub">Always Here for You</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-content reveal">
+      <div class="section-label">About Us</div>
+      <h2 class="section-title">India's Premier Security Solutions Provider</h2>
+      <p class="section-sub">Cam Plus has been at the forefront of video surveillance technology for over 15 years. We design, manufacture, and distribute world-class security products tailored for the Indian market and beyond.</p>
+      <div class="about-points">
+        <div class="about-point">
+          <div class="ap-icon">🏭</div>
+          <div>
+            <h4>Made for India</h4>
+            <p>Products designed for Indian climate conditions—heat, humidity, and dust-proofed for reliability.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="ap-icon">🔬</div>
+          <div>
+            <h4>R&D Driven Innovation</h4>
+            <p>Continuous investment in AI, imaging sensors, and edge computing to keep you ahead of threats.</p>
+          </div>
+        </div>
+        <div class="about-point">
+          <div class="ap-icon">🤝</div>
+          <div>
+            <h4>Pan-India Network</h4>
+            <p>Over 800 authorized dealers and 5 regional warehouses for fast delivery and service nationwide.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CONTACT / FOOTER ══════════ -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <div class="section-label">Contact Us</div>
+      <h2 class="section-title">Let's Secure Your Space</h2>
+      <p class="section-sub">Talk to our security experts. We'll help you choose the right products, plan your installation, and provide end-to-end support.</p>
+      <div class="contact-details">
+        <div class="contact-item">
+          <div class="ci-icon">📍</div>
+          <div>
+            <strong>Head Office</strong>
+            <span>Sector 65, Gurugram, Haryana – 122001, India</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">📞</div>
+          <div>
+            <strong>Sales Helpline</strong>
+            <span>1800-103-0025 (Toll Free)</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">✉️</div>
+          <div>
+            <strong>Email</strong>
+            <span>sales@camplus.in</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">🕐</div>
+          <div>
+            <strong>Business Hours</strong>
+            <span>Mon–Sat: 9:00 AM – 6:30 PM IST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <h3 style="font-family:'Syne',sans-serif;font-weight:800;color:var(--ocean-mid);font-size:1.3rem;margin-bottom:1.5rem;">Send us a Message</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="Rahul"/>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Sharma"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="rahul@example.com"/>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+91 98765 43210"/>
+      </div>
+      <div class="form-group">
+        <label>Product Interest</label>
+        <select>
+          <option>Select a product category</option>
+          <option>IP / Network Cameras</option>
+          <option>Dome Cameras</option>
+          <option>PTZ Cameras</option>
+          <option>NVR / DVR Systems</option>
+          <option>Wi-Fi Cameras</option>
+          <option>Complete Security Package</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea placeholder="Tell us about your security requirements..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="handleSubmit(this)">Send Enquiry →</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">Cam<em>Plus</em> &nbsp;|&nbsp; Security Solutions</div>
+  <span>© 2025 Cam Plus. All rights reserved.</span>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Use</a>
+    <a href="#">Support</a>
+    <a href="#">Dealer Login</a>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Hamburger
+  function toggleMenu() {
+    const links = document.querySelector('.nav-links');
+    const cta = document.querySelector('.nav-cta');
+    if (links.style.display === 'flex') {
+      links.style.display = ''; cta.style.display = '';
+    } else {
+      links.style.cssText = 'display:flex;flex-direction:column;position:absolute;top:70px;left:0;right:0;background:white;padding:1.5rem 6vw;gap:1.2rem;border-bottom:1px solid #cfd8dc;box-shadow:0 8px 24px rgba(0,0,0,0.1)';
+      cta.style.display = 'none';
+    }
+  }
+
+  // Form submit
+  function handleSubmit(btn) {
+    btn.textContent = '✓ Enquiry Sent!';
+    btn.style.background = 'linear-gradient(135deg,#43a047,#2e7d32)';
+    setTimeout(() => {
+      btn.textContent = 'Send Enquiry →';
+      btn.style.background = '';
+    }, 3000);
+  }
+
+  // Live clock in hero
+  function tick() {
+    const el = document.querySelector('.rec-time');
+    if (!el) return;
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const s = String(now.getSeconds()).padStart(2,'0');
+    el.textContent = `${h}:${m}:${s} ● REC`;
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
